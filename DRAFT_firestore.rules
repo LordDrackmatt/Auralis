@@ -1,0 +1,209 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'volume', 'shuffle', 'repeatMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'spotifyUserId', 'spotifyDisplayName', 'volume', 'shuffle', 'repeatMode', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('spotifyUserId' in data) || (data.spotifyUserId is string && data.spotifyUserId.size() <= 128))
+        && (!('spotifyDisplayName' in data) || (data.spotifyDisplayName is string && data.spotifyDisplayName.size() <= 120))
+        && data.volume is number && data.volume >= 0 && data.volume <= 1
+        && data.shuffle is bool
+        && data.repeatMode is string && data.repeatMode in ['off', 'all', 'one']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlaylist(data, userId, playlistId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'description', 'coverUrl', 'source', 'trackIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'description', 'coverUrl', 'source', 'spotifyId', 'spotifyOwner', 'trackIds', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == playlistId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.description is string && data.description.size() <= 500
+        && data.coverUrl is string && data.coverUrl.size() <= 500
+        && data.source is string && data.source in ['local', 'spotify']
+        && (!('spotifyId' in data) || (data.spotifyId is string && data.spotifyId.size() <= 128))
+        && (!('spotifyOwner' in data) || (data.spotifyOwner is string && data.spotifyOwner.size() <= 120))
+        && data.trackIds is list && data.trackIds.size() <= 200
+        && (data.trackIds.size() == 0 || (data.trackIds[0] is string && data.trackIds[0].size() >= 1 && data.trackIds[0].size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedTrack(data, userId, trackId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'artist', 'album', 'durationMs', 'coverUrl', 'isFavorite', 'source', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'artist', 'album', 'durationMs', 'coverUrl', 'previewUrl', 'spotifyUri', 'genre', 'isFavorite', 'source', 'bpm', 'keyIndex', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == trackId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 200
+        && data.album is string && data.album.size() >= 1 && data.album.size() <= 200
+        && data.durationMs is number && data.durationMs >= 1000 && data.durationMs <= 3600000
+        && data.coverUrl is string && data.coverUrl.size() <= 500
+        && (!('previewUrl' in data) || (data.previewUrl is string && data.previewUrl.size() <= 500))
+        && (!('spotifyUri' in data) || (data.spotifyUri is string && data.spotifyUri.size() <= 200))
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 80))
+        && data.isFavorite is bool
+        && data.source is string && data.source in ['catalog', 'spotify']
+        && (!('bpm' in data) || (data.bpm is number && data.bpm >= 40 && data.bpm <= 240))
+        && (!('keyIndex' in data) || (data.keyIndex is number && data.keyIndex >= 0 && data.keyIndex <= 24))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data, userId, entryId) {
+      return data.keys().hasAll(['id', 'ownerId', 'trackId', 'title', 'artist', 'coverUrl', 'playedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'trackId', 'title', 'artist', 'coverUrl', 'playedAt'])
+        && data.id is string && data.id == entryId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.trackId is string && data.trackId.size() >= 1 && data.trackId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 200
+        && data.coverUrl is string && data.coverUrl.size() <= 500
+        && data.playedAt is timestamp;
+    }
+
+    function isValidFavoriteRadio(data, userId, stationId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'streamUrl', 'coverUrl', 'country', 'countryCode', 'tags', 'bitrate', 'codec', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'streamUrl', 'coverUrl', 'country', 'countryCode', 'tags', 'bitrate', 'codec', 'homepage', 'dialLabel', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == stationId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.streamUrl is string && data.streamUrl.size() >= 1 && data.streamUrl.size() <= 800
+        && data.coverUrl is string && data.coverUrl.size() <= 500
+        && data.country is string && data.country.size() <= 80
+        && data.countryCode is string && data.countryCode.size() <= 8
+        && data.tags is list && data.tags.size() <= 5
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 50))
+        && data.bitrate is number && data.bitrate >= 0 && data.bitrate <= 1024
+        && data.codec is string && data.codec.size() <= 24
+        && (!('homepage' in data) || (data.homepage is string && data.homepage.size() <= 300))
+        && (!('dialLabel' in data) || (data.dialLabel is string && data.dialLabel.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'spotifyUserId', 'spotifyDisplayName', 'volume', 'shuffle', 'repeatMode', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /playlists/{playlistId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(playlistId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidPlaylist(incoming(), userId, playlistId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidPlaylist(incoming(), userId, playlistId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().source == existing().source
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'coverUrl', 'trackIds', 'spotifyOwner', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(playlistId);
+      }
+
+      match /savedTracks/{trackId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(trackId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isValidSavedTrack(incoming(), userId, trackId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isValidSavedTrack(incoming(), userId, trackId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().source == existing().source
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'album', 'durationMs', 'coverUrl', 'previewUrl', 'spotifyUri', 'genre', 'isFavorite', 'bpm', 'keyIndex', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(trackId);
+      }
+
+      match /history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidHistoryEntry(incoming(), userId, entryId)
+          && incoming().playedAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+      }
+
+      match /favoriteRadios/{stationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(stationId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(stationId)
+          && isValidFavoriteRadio(incoming(), userId, stationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(stationId)
+          && isValidFavoriteRadio(incoming(), userId, stationId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'streamUrl', 'coverUrl', 'country', 'countryCode', 'tags', 'bitrate', 'codec', 'homepage', 'dialLabel', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(stationId);
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user library settings and linked Spotify profile metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "spotifyUserId": { "type": "string", "maxLength": 128 },
+        "spotifyDisplayName": { "type": "string", "maxLength": 120 },
+        "volume": { "type": "number" },
+        "shuffle": { "type": "boolean" },
+        "repeatMode": { "type": "string", "enum": ["off", "all", "one"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "volume", "shuffle", "repeatMode", "createdAt", "updatedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "A user-created or Spotify-imported playlist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "source": { "type": "string", "enum": ["local", "spotify"] },
+        "spotifyId": { "type": "string", "maxLength": 128 },
+        "spotifyOwner": { "type": "string", "maxLength": 120 },
+        "trackIds": { "type": "array", "description": "Ordered list of track IDs (max 200)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "description", "coverUrl", "source", "trackIds", "createdAt", "updatedAt"]
+    },
+    "SavedTrack": {
+      "title": "SavedTrack",
+      "description": "A track saved in the user's favorites or imported playlists",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "artist": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "album": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "durationMs": { "type": "number" },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "previewUrl": { "type": "string", "maxLength": 500 },
+        "spotifyUri": { "type": "string", "maxLength": 200 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "isFavorite": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["catalog", "spotify"] },
+        "bpm": { "type": "number" },
+        "keyIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "artist", "album", "durationMs", "coverUrl", "isFavorite", "source", "createdAt", "updatedAt"]
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "Recently played track record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "artist": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "playedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "trackId", "title", "artist", "coverUrl", "playedAt"]
+    },
+    "FavoriteRadio": {
+      "title": "FavoriteRadio",
+      "description": "A radio station saved as favorite by the user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "streamUrl": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "country": { "type": "string", "maxLength": 80 },
+        "countryCode": { "type": "string", "maxLength": 8 },
+        "tags": { "type": "array", "description": "Up to 5 radio genre tags" },
+        "bitrate": { "type": "number" },
+        "codec": { "type": "string", "maxLength": 24 },
+        "homepage": { "type": "string", "maxLength": 300 },
+        "dialLabel": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "streamUrl", "coverUrl", "country", "countryCode", "tags", "bitrate", "codec", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user settings and Spotify linkage"
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "Playlists owned or imported by the user"
+    },
+    "/users/{userId}/savedTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/SavedTrack" },
+      "description": "Tracks favorited or imported by the user"
+    },
+    "/users/{userId}/history/{entryId}": {
+      "schema": { "$ref": "#/entities/HistoryEntry" },
+      "description": "Recently played track log for the user"
+    },
+    "/users/{userId}/favoriteRadios/{stationId}": {
+      "schema": { "$ref": "#/entities/FavoriteRadio" },
+      "description": "Radio stations marked as favorite by the user"
+    }
+  }
+}

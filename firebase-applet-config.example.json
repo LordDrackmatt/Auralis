@@ -1,0 +1,12 @@
+{
+  "projectId": "TU_FIREBASE_PROJECT_ID",
+  "appId": "TU_FIREBASE_APP_ID",
+  "apiKey": "TU_FIREBASE_API_KEY",
+  "authDomain": "tu-proyecto.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "tu-proyecto.firebasestorage.app",
+  "messagingSenderId": "TU_MESSAGING_SENDER_ID",
+  "measurementId": "",
+  "oAuthClientId": "",
+  "recaptchaSiteKey": ""
+}

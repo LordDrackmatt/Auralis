@@ -1,0 +1,6 @@
+{
+  "name": "Sonora",
+  "description": "Reproductor musical estilo Spotify con reproducción activa, biblioteca personal, ecualizador e importación de listas y favoritos desde Spotify.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
